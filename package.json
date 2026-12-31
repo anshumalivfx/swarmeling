@@ -1,0 +1,87 @@
+{
+  "name": "swarmeling",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Local-first 3D multi-agent workspace for Codex",
+  "author": "Ansh",
+  "main": "apps/desktop/main.cjs",
+  "bin": {
+    "swarmeling": "apps/cli/index.ts"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "test": "node --test tests/*.test.ts",
+    "check": "tsc --noEmit",
+    "e2e": "node scripts/smoke.mjs",
+    "package": "npm run build && electron-builder --publish never",
+    "preview": "node scripts/preview.mjs",
+    "format:check": "prettier --check apps packages tests scripts package.json tsconfig.json",
+    "lint": "node scripts/lint.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "lucide-react": "1.77.0",
+    "@xterm/xterm": "6.0.0",
+    "@xterm/addon-fit": "0.11.0",
+    "vite": "8.4.4",
+    "typescript": "7.0.2",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.1",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.0.0",
+    "prettier": "3.7.4"
+  },
+  "build": {
+    "appId": "dev.swarmeling.app",
+    "productName": "Swarmeling",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "dist/**",
+      "!dist/preview/**",
+      "apps/desktop/*.cjs",
+      "package.json"
+    ],
+    "asar": true,
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "maintainer": "Swarmeling <52081717+anshumalivfx@users.noreply.github.com>"
+    },
+    "icon": "assets/icon.png"
+  },
+  "homepage": "https://github.com/anshumalivfx/swarmeling",
+  "repository": "github:anshumalivfx/swarmeling",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
