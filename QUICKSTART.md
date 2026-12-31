@@ -5,7 +5,7 @@ Use Node 26 and a recent Git with worktree support. Clone the development branch
 ```sh
 git clone --branch feat/headquarters https://github.com/anshumalivfx/swarmeling.git
 cd swarmeling
-npm install
+npm ci
 npm test
 npm start
 ```
@@ -14,7 +14,7 @@ The repository includes pnpm workspace metadata. If using pnpm in place of npm, 
 
 ## CLI
 
-Set an absolute path once in a POSIX shell. For CLI-only use, `npm install --omit=dev` installs the runtime dependencies. The UI command requires a full install and `npm run build`.
+Set an absolute path once in a POSIX shell. For CLI-only use, `npm ci --omit=dev` installs the runtime dependencies. The UI command requires a full install and `npm run build`.
 
 ```sh
 SWARMELING="$PWD/apps/cli/index.ts"

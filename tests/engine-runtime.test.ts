@@ -47,7 +47,20 @@ test(
     await git(repo, "add", "README");
     await git(repo, "commit", "-m", "Fixture");
     engine.select(repo);
+    await engine.action({
+      name: "settings",
+      value: { budget: 18, thresholds: [80] },
+    });
+    let paused = 0;
     engine.onEvent = (event) => {
+      if (event.type === "session.paused") {
+        paused++;
+        queueMicrotask(async () => {
+          await assert.rejects(engine.action({ name: "resume" }), /budget/);
+          await engine.action({ name: "settings", value: { budget: 180 } });
+          await engine.action({ name: "resume" });
+        });
+      }
       if (event.type === "approval.requested") {
         queueMicrotask(
           () => void engine.action({ name: "approve", value: true }),
@@ -60,6 +73,14 @@ test(
     const s = state.session!;
     assert.equal(s.status, "completed", JSON.stringify(s.events.slice(-3)));
     assert.equal(state.usage.five?.used, 20);
+    assert.equal(paused, 1);
+    assert.equal(s.events.filter((e) => e.type === "usage.warning").length, 1);
+    assert.ok(
+      s.events.findIndex((e) => e.type === "session.resumed") <
+        s.events.findIndex(
+          (e) => e.type === "task.started" && e.taskId === "edit-1",
+        ),
+    );
     assert.equal(engine.spent(), 5 * 18);
     assert.equal(s.tasks.length, 5);
     assert.ok(s.events.some((e) => e.type === "approval.resolved"));

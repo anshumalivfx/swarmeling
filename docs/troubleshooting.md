@@ -5,7 +5,7 @@
 - **Work rejected.** Start from a clean repository root with a commit. Review any custom drivers or project automation. Do not remove protection settings to work around errors. Use an isolated trusted test project.
 - **Conflicting edits.** Run `git worktree list` and inspect the integration branch. Save required uncommitted files. Clean up only after review. The original checkout remains unchanged.
 - **Blank viewport.** Try the 2D roster, Low graphics or battery mode. For desktop tests, run `npm run build` then `npm run e2e` on a machine with a graphical session. Linux CI uses Xvfb and software rendering. Inspect artifacts/metrics.json. This sample does not measure native GPU throughput.
-- **Install problems.** A fresh install needs registry access and Electron downloads. The project does not yet have a verified lockfile. Use Node 26. Restart with a fresh private SWARMELING_HOME to diagnose database problems without deleting history.
+- **Install problems.** A fresh install needs registry access and Electron downloads. Use Node 26 with npm ci and the committed lockfile. Restart with a fresh private SWARMELING_HOME to diagnose database problems without deleting history.
 
 ## Distribution
 

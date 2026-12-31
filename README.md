@@ -11,11 +11,15 @@
 Use Node.js 26 and Git. From a checkout of this branch, run
 
 ```sh
-npm install
+npm ci
 npm start
 ```
 
 Choose **Run demo**. Follow a robot, open **Task Graph** to see three parallel assignments and inspect the simulated diff in **Changes**. The demo needs no account or network after installation. For a standalone browser build, run `npm run preview` and open `dist/preview/index.html`. Only the desktop and CLI have access to local projects.
+
+![Electron headquarters during an offline demo on Linux](assets/desktop.jpg)
+
+*Actual Electron screenshot from the Linux smoke test, running the simulated objective.*
 
 ## Give it a real task
 
@@ -41,6 +45,6 @@ node apps/cli/index.ts logs
 
 ## Status
 
-This is a development preview. The local checks exercised real Git and SQLite with a simulated Codex executable. Live provider access, native UI, performance and installers still need validation. The current floor has a shared operations display, server racks and individual workstations. Dedicated rooms and full character navigation remain future work.
+This is a development preview. Tests exercise real Git and SQLite with a simulated Codex executable. [Linux CI](https://github.com/anshumalivfx/swarmeling/actions/runs/52920242738) also exercised the Electron interface under Xvfb. Live provider execution, native GPU performance, macOS and Windows desktop behavior, and installers still need validation. The current floor has a shared operations display, server racks and individual workstations. Dedicated rooms and full character navigation remain future work.
 
 [Quickstart](QUICKSTART.md) · [Configuration](docs/configuration.md) · [Architecture](ARCHITECTURE.md) · [Troubleshooting](docs/troubleshooting.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

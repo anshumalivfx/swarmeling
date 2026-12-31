@@ -8,7 +8,7 @@ The CLI imports erasable TypeScript directly. Vite builds a renderer and a separ
 2. A read-only Codex session inspects HEAD in a new integration worktree and returns a bounded plan. Dependencies must point backwards, excluding cycles. The supervisor takes ready jobs in descending priority, respecting manual assignments, role preferences and the current concurrency limit.
 3. Each wave starts from the same integration commit. Workers receive structured prior summaries, use separate branches and stream validated JSONL. The supervisor commits changes and integrates results in stable order. Conflicts retain the worktree. A failed prerequisite blocks later waves.
 4. Fresh read-only sessions handle QA and review. A human accepts or rejects the result. Approval has no remote effect.
-5. Browser animation reads only session state. Unspecified provider work gets a generic pose. The scripted offline simulation uses the same state reducer. Each robot owns a desk and an approach lane. Repeated props share geometry and use instancing. Presets adjust pixel ratio and directional shadows. Slow frames reduce pixel ratio. Reduced motion and battery modes limit animation.
+5. Browser animation reads only session state. Unspecified provider work gets a generic pose. The scripted offline simulation uses the same state reducer. Each robot owns a desk and an approach lane. Repeated props share geometry and use instancing. Presets adjust pixel ratio and directional shadows. Slow frames reduce pixel ratio. Reduced motion and battery modes limit animation. Low, battery and detected software renderers use simpler lighting, fewer geometry segments and contact shadows without dynamic shadow maps.
 
 ## Persistence and recovery
 
