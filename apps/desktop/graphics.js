@@ -3,12 +3,12 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 import { colors } from "./motion.ts";
-export function studio(renderer, scene) {
+export function studio(renderer, scene, light = false) {
   const geometry = new Map(),
     materials = new Map(),
     textures = new Set();
   let env;
-  if (renderer) {
+  if (renderer && !light) {
     const pmrem = new T.PMREMGenerator(renderer),
       room = new RoomEnvironment();
     env = pmrem.fromScene(room, 0.06);
@@ -28,11 +28,17 @@ export function studio(renderer, scene) {
         key,
         metallic < 0
           ? new T.MeshBasicMaterial({ color, toneMapped: false })
-          : new T.MeshStandardMaterial({
-              color,
-              metalness: metallic,
-              roughness: rough,
-            }),
+          : light
+            ? new T.MeshPhongMaterial({
+                color,
+                shininess: 32,
+                specular: 0x333333,
+              })
+            : new T.MeshStandardMaterial({
+                color,
+                metalness: metallic,
+                roughness: rough,
+              }),
       );
     return materials.get(key);
   }
@@ -55,12 +61,12 @@ export function studio(renderer, scene) {
   const box = (p, m, x, y, z, w, h, d, r = 0) => {
     const geo = cached("b" + [w, h, d, r], () =>
       r
-        ? new RoundedBoxGeometry(w, h, d, r > 0.12 ? 3 : 1, r)
+        ? new RoundedBoxGeometry(w, h, d, r > 0.12 ? (light ? 2 : 3) : 1, r)
         : new T.BoxGeometry(w, h, d),
     );
     return mesh(p, geo, m, x, y, z);
   };
-  function disc(p, m, x, y, z, r, h, r2 = r, n = 32) {
+  function disc(p, m, x, y, z, r, h, r2 = r, n = light ? 16 : 32) {
     return mesh(
       p,
       cached("d" + [r, h, r2, n], () => new T.CylinderGeometry(r, r2, h, n)),
@@ -73,7 +79,10 @@ export function studio(renderer, scene) {
   const ball = (p, m, x, y, z, r) =>
     mesh(
       p,
-      cached("s" + r, () => new T.SphereGeometry(r, 16, 12)),
+      cached(
+        "s" + r,
+        () => new T.SphereGeometry(r, light ? 10 : 16, light ? 7 : 12),
+      ),
       m,
       x,
       y,
@@ -82,7 +91,7 @@ export function studio(renderer, scene) {
   function ring(p, m, x, y, z, r, t) {
     const o = mesh(
       p,
-      cached("r" + [r, t], () => new T.TorusGeometry(r, t, 6, 48)),
+      cached("r" + [r, t], () => new T.TorusGeometry(r, t, 6, light ? 24 : 48)),
       m,
       x,
       y,

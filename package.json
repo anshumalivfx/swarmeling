@@ -83,5 +83,10 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "overrides": {
+    "tar": "^8.2.1",
+    "minimatch@>=7": "^11.0.8",
+    "semver@7": "^7.8.6"
+  }
 }

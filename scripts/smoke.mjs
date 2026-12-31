@@ -44,10 +44,16 @@ try {
   await page.getByText("Simulated demo", { exact: true }).waitFor();
   const scene = page.locator(".world canvas[data-fps]");
   await scene.waitFor({ timeout: 30000 });
+  await page.waitForFunction(
+    () => Number(document.querySelector(".world canvas")?.dataset.sample) >= 2,
+    null,
+    { timeout: 45000 },
+  );
   const fps = Number(await scene.getAttribute("data-fps"));
   assert(fps > 0);
   const metrics = {
     fps,
+    lighting: await scene.getAttribute("data-lighting"),
     backend: "SwiftShader",
     preset: "Medium",
     platform: process.platform,
@@ -56,6 +62,11 @@ try {
   console.log("Rendering sample", metrics);
   await writeFile("artifacts/metrics.json", JSON.stringify(metrics, null, 2));
   await screenshot("headquarters");
+  await page.screenshot({
+    path: "artifacts/demo.jpg",
+    type: "jpeg",
+    quality: 78,
+  });
   await page.locator(".roster button").first().click();
   await button("Follow").click();
   await button("Close inspector").click();

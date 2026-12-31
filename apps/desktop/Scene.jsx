@@ -24,7 +24,17 @@ export default function Scene(props) {
       setFailed(true);
       return;
     }
+    const gl = renderer.getContext();
+    const debug = gl.getExtension("WEBGL_debug_renderer_info");
+    const software =
+      debug &&
+      /swiftshader|llvmpipe|software rasterizer/i.test(
+        gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+      );
+    const light = !!software || props.battery || props.preset === "Low";
     const canvas = renderer.domElement;
+    canvas.dataset.lighting = light ? "light" : "standard";
+
     canvas.style.cssText =
       "display:block;width:100%;height:100%;touch-action:none";
     canvas.setAttribute(
@@ -56,7 +66,7 @@ export default function Scene(props) {
     const quality = ["Low", "Medium", "High", "Cinematic"].indexOf(
       props.preset,
     );
-    if (quality >= 1 && !props.battery) {
+    if (quality >= 1 && !light) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = T.PCFShadowMap;
       key.castShadow = true;
@@ -72,7 +82,7 @@ export default function Scene(props) {
       key.shadow.normalBias = 0.025;
       key.shadow.bias = -0.0004;
     }
-    const art = studio(renderer, scene);
+    const art = studio(renderer, scene, light);
     const core = art.build(stations, rows);
     const bots = stations.map((s, i) => art.bot(i, s));
     scene.traverse((o) => {
@@ -83,7 +93,7 @@ export default function Scene(props) {
     });
     let dpr = Math.min(
       devicePixelRatio,
-      props.battery ? 1 : [1, 1.5, 2, 2.5][quality] || 1.5,
+      software ? 0.85 : props.battery ? 1 : [1, 1.5, 2, 2.5][quality] || 1.5,
     );
     function resize() {
       const { clientWidth: w, clientHeight: h } = element;
@@ -148,10 +158,11 @@ export default function Scene(props) {
       last = now;
       if (!reduced) core.rotation.set(0.24, t * 0.51, 0.22);
       if (!check) check = now;
-      frames++;
+      else frames++;
       if (now - check > 2000) {
         const fps = (frames * 1000) / (now - check);
         canvas.dataset.fps = fps.toFixed(1);
+        canvas.dataset.sample = String(1 + Number(canvas.dataset.sample || 0));
         if (!battery && !reduced && fps < 34 && dpr > 0.8) {
           dpr = Math.max(0.8, dpr - 0.2);
           resize();

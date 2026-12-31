@@ -29,6 +29,12 @@ jobs:
         with:
           name: smoke
           path: artifacts/
+      - name: Inspect generated demo and dependency resolution
+        if: success()
+        run: |
+          sha256sum artifacts/demo.jpg package-lock.json
+          base64 -w 5000 artifacts/demo.jpg | sed 's/^/DEMOJPEG /'
+          gzip -c package-lock.json | base64 -w 5000 | sed 's/^/LOCKGZIP /'
       - run: npm audit --audit-level=high
   package:
     if: github.event_name == 'workflow_dispatch'
