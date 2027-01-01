@@ -16,14 +16,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 26
-      - name: Diagnose previous preview
-        run: |
-          curl -fsSL https://github.com/anshumalivfx/swarmeling/releases/download/v0.1.0-alpha.1/Swarmeling-0.1.0-arm64.dmg -o "$RUNNER_TEMP/old.dmg"
-          echo "ef8c1da6d92d8011150c328892c794b36dc809dfdefc9e2fb69e8345e9728749  $RUNNER_TEMP/old.dmg" | shasum -a 256 -c -
-          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/old" "$RUNNER_TEMP/old.dmg"
-          codesign --verify --deep --strict "$RUNNER_TEMP/old/Swarmeling.app" || echo "Invalid previous signature"
-          hdiutil detach "$RUNNER_TEMP/old"
-        continue-on-error: true
       - run: npm ci --no-audit
       - run: npm test
       - run: bash scripts/mac-preview.sh

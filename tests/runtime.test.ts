@@ -88,6 +88,7 @@ async function setup(t: import("node:test").TestContext) {
 test("parallel isolated edits, integration before dependents, retry, QA, review and approval", async (t) => {
   const { repo, start, events, config, control } = await setup(t);
   config.retries = 1;
+  const ready = Promise.withResolvers<void>();
   let busy = 0,
     peak = 0,
     attempts = 0,
@@ -105,7 +106,12 @@ test("parallel isolated edits, integration before dependents, retry, QA, review 
           assert.equal(await readFile(join(cwd, name), "utf8"), name);
       busy++;
       peak = Math.max(peak, busy);
-      await delay(20);
+      if (busy === 2) ready.resolve();
+      // Wait for the second worktree instead of assuming Git takes under 20 ms.
+      await Promise.race([
+        ready.promise,
+        delay(5000, undefined, { ref: false }),
+      ]);
       await writeFile(join(cwd, assignment), assignment);
       busy--;
     } else assert.equal(await readFile(join(cwd, "both"), "utf8"), "both");
