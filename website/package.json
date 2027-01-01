@@ -1,0 +1,1 @@
+{"name":"swarmeling-site","private":true,"type":"module","scripts":{"build":"node release.mjs && astro build && node validate.mjs","dev":"node release.mjs && astro dev"},"dependencies":{"@fontsource-variable/inter":"^6.0.2","@fontsource-variable/space-grotesk":"^6.0.2","astro":"^7.5.8","cheerio":"^1.2.0"},"devDependencies":{"lighthouse":"^13.9.1","playwright-core":"^1.66.1"}}

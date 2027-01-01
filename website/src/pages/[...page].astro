@@ -1,0 +1,105 @@
+---
+import {base as b,origin,repo,coffee,install,pages,faq} from '../data'
+import release from '../release.json'
+import '../style.css'
+export function getStaticPaths(){return Object.keys(pages).map(key=>({params:{page:key==='home'?undefined:key}}))}
+const key=(Astro.params.page||'home') as keyof typeof pages
+const home=key==='home', [heading,description]=pages[key]
+const title=home?'Swarmeling — '+heading:heading+' · Swarmeling'
+const url=origin+(home?'':key+'/')
+const notes=repo+'/releases/tag/'+release.version
+const manual=repo+'/blob/main/'
+const graph=[
+ {'@type':'WebSite',name:'Swarmeling',url:origin},
+ {'@type':'WebPage',url,name:title,description},
+ ...(home||key==='download'?[{'@type':'SoftwareApplication',name:'Swarmeling',applicationCategory:'DeveloperApplication',operatingSystem:'macOS ARM64',softwareVersion:release.version,downloadUrl:release.url,url:origin,license:manual+'LICENSE',image:origin+'share.jpg'}]:[]),
+ ...(!home?[{'@type':'BreadcrumbList',itemListElement:['Swarmeling',heading].map((name,i)=>({'@type':'ListItem',position:i+1,name,item:i?url:origin}))}]:[]),
+ ...(key==='faq'?[{'@type':'FAQPage',mainEntity:faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}]:[])
+]
+const steps=[
+ ['Set the objective','“Add CSV export and test quoted fields.” Start with one outcome in a trusted Git repository.'],
+ ['Plan the work','The planner separates the exporter, interface and test fixtures into assignments with dependencies.'],
+ ['Work in parallel','Independent Codex sessions tackle ready tasks in separate Git worktrees.'],
+ ['Test and review','QA checks the combined change. A separate reviewer examines the integration branch.'],
+ ['Make the call','Inspect the attributed diff. Acceptance records your decision. You control the final merge.']
+]
+const features=[
+ ['Watch the task graph','Follow a dependency from planning to review. Each robot represents a worker. Select one in the desktop app to inspect its task and search terminal output.'],
+ ['Run parallel AI coding agents','Save a team with custom instructions. Reassign pending work, pause new scheduling while active jobs finish, or request cancellation.'],
+ ['Keep edits separate','Each editing worker has its own Git worktree. Compare patches before accepting the integration branch. Swarmeling never automatically pushes or merges into your default branch.'],
+ ['Know when to pause','See reported token counts and reset times where Codex exposes them. An exhausted allowance pauses new work. Refresh and resume after reset.']
+]
+const ga=import.meta.env.PUBLIC_GA_ID||'', clarity=import.meta.env.PUBLIC_CLARITY_ID||'', verification=import.meta.env.PUBLIC_SEARCH_VERIFICATION
+---
+<!doctype html>
+<html lang="en" data-version={release.version} data-ga={ga} data-clarity={clarity}>
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title}</title><meta name="description" content={description}/>
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
+{verification&&<meta name="google-site-verification" content={verification}/>}
+{key==='404'?<meta name="robots" content="noindex"/>:<link rel="canonical" href={url}/>}
+<link rel="icon" href={b+'icon.svg'}/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+<meta property="og:type" content="website"/><meta property="og:url" content={url}/><meta property="og:image" content={origin+'share.jpg'}/>
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content={origin+'share.jpg'}/>
+{key!=='404'&&<script is:inline type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}/>}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header data-location="header"><div class="wrap bar">
+<a class="brand" href={b}><img src={b+'icon.svg'} width="35" height="35" alt=""/>Swarmeling</a>
+<nav>{['features','docs','faq','changelog'].map(k=><a href={b+k+'/'} aria-current={k===key?'page':undefined}>{k==='faq'?'FAQ':k[0].toUpperCase()+k.slice(1)}</a>)}</nav>
+<a class="button small" href={b+'download/'}>Download <span>↓</span></a>
+</div></header>
+<main id="main" class="wrap">
+{home?<><section class="hero" data-location="hero">
+<div class="intro">
+<div class="label"><i></i> Open source · Developer preview</div>
+<h1>One prompt.<br/>An entire<br/><em>workforce.</em></h1>
+<p>Swarmeling is an open-source, animated multi-agent workspace that transforms Codex into a collaborative software engineering team.</p>
+<div class="actions"><a class="button primary" href={b+'download/'}>Download Swarmeling <span>↓</span></a><a class="github" href={repo}>View on GitHub ↗</a></div>
+</div>
+<figure>
+<img class="hq" src={b+'hq1600.webp'} srcset={b+'hq800.webp 800w, '+b+'hq1600.webp 1600w'} sizes="(max-width:900px) 100vw, 57vw" width="1600" height="1200" fetchpriority="high" alt="Six miniature robots at amber-lit workstations in the Swarmeling headquarters"/>
+<figcaption><button id="play"><span>▶</span> Play demo</button> Simulated HQ · 03s</figcaption>
+</figure>
+<dialog aria-label="Simulated headquarters animation"><form method="dialog"><button>Close ×</button></form><video controls playsinline loop preload="none" data-src={b+'loop.mp4'} aria-label="Silent orbit around the simulated headquarters"></video></dialog>
+</section>
+<section class="split workflow" data-location="workflow"><div><div class="label">01 / Inside the swarm</div><h2>From a request<br/>to a reviewed diff.</h2><a href={b+'features/'}>Explore the workspace →</a>
+<div class="bots" aria-hidden="true">{['#76e5fc','#ffc778','#b9a2ff'].map(c=><i style={'--eye:'+c}></i>)}</div></div>
+<div>{steps.map(([name,copy],i)=><details open={i===0} name="step"><summary><small>0{i+1}</small>{name}</summary><p>{copy}</p></details>)}<small>Illustrative workflow</small></div></section>
+<section class="split community" data-location="community"><div><div class="label">02 / Open source</div><h2>Built in public.</h2><p>Read the scheduler, try the offline demo or contribute your first patch. Swarmeling is independent and MIT licensed.</p>
+<a class="button" data-event="github_star_clicked" href={repo}>☆ Star on GitHub ↗</a></div>
+<div><div class="label">03 / Independent development</div><h2>Help the Swarm Grow.</h2><p>Support Anshumali Karna’s work on more platforms, new features and a better home for your coding agents.</p><a class="button primary" href={coffee} target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee ↗</a></div></section></>:<div class="inner"><div class="label">Swarmeling / {key}</div><h1>{heading}</h1><p>{description}</p></div>}
+{key==='features'&&<section class="split show"><a href={b+'app.webp'}><img src={b+'app.webp'} width="1280" height="913" alt="Electron desktop during a simulated session with the 3D AI agent dashboard and event stream"/></a><div>{features.map(([name,copy],i)=><article data-feature={i}><h2>{name}</h2><p>{copy}</p></article>)}<a href={b+'docs/'}>Try the demo →</a></div></section>}
+{key==='download'&&<section class="split" data-location="download_center"><div><div class="label">{release.version} · {release.date}</div><h2>macOS</h2><p>Apple Silicon · ARM64 · {(release.size/1048576).toFixed(1)} MiB</p>
+<p id="platform"></p><p class="warning">Treat this preview as unsigned and unnotarized. macOS may block it. Check the release notes before opening.</p>
+<a class="button primary" href={release.url} data-event="download_clicked">Download .dmg ↓</a>
+<p><a href={notes}>Release notes ↗</a> · <a href={repo+'/releases'}>All releases ↗</a></p>
+{release.digest&&<details><summary>Verify SHA-256</summary><p>Run <code>shasum -a 256</code> followed by the downloaded file path. Compare with</p><code>{release.digest}</code></details>}
+<p>Open the disk image and drag Swarmeling to Applications. Choose Run demo first.</p>
+{['Intel Mac','Windows','Linux'].map(os=><details data-platform={os}><summary>{os}</summary><p>No verified installer listed here. Check <a href={repo+'/releases'}>GitHub releases</a> for updates.</p></details>)}</div>
+<div><h2>Build from source</h2><p>Install Git and Node.js 26 with npm. Use a fresh directory with network access for dependencies and Electron.</p><pre>{install}</pre><button id="copy" class="button">Copy commands</button><p aria-live="polite" id="feedback"></p>
+<p>Source builds on other systems are experimental. For real projects, install and authenticate the Codex CLI separately.</p><a href={b+'docs/'}>Read the quickstart →</a></div></section>}
+{key==='faq'&&<div class="prose">{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}<p><a href={manual+'CONTRIBUTING.md'}>Contribution guide ↗</a></p></div>}
+{key==='docs'&&<div class="prose">
+<h2>01 · Run a rehearsal</h2><p><a href={b+'download/'}>Install the desktop app</a> and choose Run demo. Open Task Graph to follow parallel assignments. Use Changes to inspect a simulated diff. No account is needed. From a source checkout you can also run</p><pre>node apps/cli/index.ts demo</pre>
+<h2>02 · Connect Codex</h2><pre>{'codex --version\ncodex login status\nnode apps/cli/index.ts doctor'}</pre>
+<p>Run these checks from the source root. If necessary, use <code>codex login</code> separately. Restart from the same shell if the desktop cannot locate the CLI. Live runs can consume allowance and incur charges.</p>
+<h2>03 · Assign a small change</h2><p>Under Projects choose a clean, trusted Git root with a commit. Ask for one change such as “Add a test for empty CSV fields.” Inspect the plan, open the terminal for each assignment and review the combined diff before accepting. Worktrees share Git metadata and are not a sandbox.</p>
+<h2>04 · Tune the scheduler</h2><p>In the target project run <code>node /absolute/path/to/swarmeling/apps/cli/index.ts init</code>. Review swarmeling.yaml before committing. Example settings</p><pre>{'config:\n  concurrency: 4\n  reasoning: medium\n  timeout: 900\n  thresholds: [25, 10, 5]'}</pre>
+<p>Timeout is seconds per attempt. Thresholds refer to remaining allowance. Reduce concurrency for smaller tasks. A token budget is soft because in-flight turns can finish after the threshold.</p>
+<h2>05 · Diagnose a pause</h2><p>Check Usage for stale data or a reported reset. Refresh after reset and resume manually. Missing windows can reflect CLI or account support. If the viewport is blank, switch to the 2D roster. For conflicts, inspect <code>git worktree list</code> and save outstanding changes before cleanup.</p>
+{['configuration','provider','troubleshooting'].map(k=><p><a href={manual+'docs/'+k+'.md'}>Read the {k} guide ↗</a></p>)}</div>}
+{key==='changelog'&&<div class="prose"><h2>1 January 2027 · v0.1.0-alpha.1</h2><p>The first Apple Silicon preview pairs the animated workspace with local Git worktrees, a task graph and a usage monitor. The offline demo shows a simulated run.</p><p>Automated tests and Linux desktop smoke checks passed for this release. Live Codex execution, real account data, native GPU performance and installer behavior still need verification. The disk image is unsigned and unnotarized.</p><a href={repo+'/releases/tag/v0.1.0-alpha.1'}>Original release ↗</a><p><a href={repo+'/releases'}>All builds including previews ↗</a> · <a href={repo+'/releases/latest'}>Latest stable release when available ↗</a></p></div>}
+{key==='privacy'&&<div class="prose"><h2>Measurement is optional</h2><p>GitHub Pages serves these files and may log requests including IP addresses. Stats come from public GitHub data at build time. External links open services with their own policies.</p>
+<p>If enabled by the maintainer and accepted here, Google Analytics measures visits, approximate geography, browser and platform, referral and campaign data, navigation, feature views and button clicks. Optional Microsoft Clarity records masked interactions for usability analysis. Both services may use cookies and process IP addresses. Never include private data in campaign tags.</p>
+<p>Your choice lasts up to 180 days in this browser. Decline to stop future measurement. Clear site data to remove existing cookies. Do Not Track and Global Privacy Control override consent. This website has no access to desktop workspaces or credentials.</p>
+<p id="status" aria-live="polite"></p><div class="actions"><button class="button" id="allow">Allow analytics</button><button class="button" id="deny">Decline / opt out</button></div><p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</a> · <a href="https://policies.google.com/privacy">Google</a> · <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a></p></div>}
+{key==='404'&&<a href={b}>Return to headquarters →</a>}
+</main>
+<footer class="wrap" data-location="footer"><div><a href={repo}>GitHub ↗</a><a href={repo+'/issues/new'}>Report issue</a><a href={repo+'/issues/new?title=Feature+request'}>Request feature</a><a href={manual+'CONTRIBUTING.md'}>Contribute</a><a href={manual+'LICENSE'}>MIT license</a><a href={coffee} target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a><a href={b+'privacy/'}>Privacy & analytics</a></div>
+{release.asOf&&<small>GitHub · {release.stars} stars · {release.forks} forks {release.downloads!=null&&' · '+release.downloads+' DMG downloads ('+release.version+')'} · as of {release.asOf}</small>}</footer>
+<script src="../client.ts"></script>
+</body></html>
