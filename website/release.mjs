@@ -1,6 +1,6 @@
 import {writeFileSync} from 'node:fs'
 export const repo='https://github.com/anshumalivfx/swarmeling'
-export const fallback={version:'v0.1.0-alpha.1',date:'2027-01-01',size:122492251,url:repo+'/releases/download/v0.1.0-alpha.1/Swarmeling-0.1.0-arm64.dmg',digest:'ef8c1da6d92d8011150c328892c794b36dc809dfdefc9e2fb69e8345e9728749'}
+export const fallback={version:'v0.1.1-alpha.1',date:'2027-01-01',size:135646252,url:repo+'/releases/download/v0.1.1-alpha.1/Swarmeling-0.1.1-arm64.dmg',digest:'f46bc59e13156a582aeb280a22b5782e90d6d35dca5ec954bbfc22830bdef8a5'}
 export function resolve(list){
  const r=list.find(x=>!x.draft && /^v[\w.-]+$/.test(x.tag_name))
  const a=r?.assets.find(x=>x.state==='uploaded' && /^Swarmeling-[\w.-]+-arm64\.dmg$/.test(x.name))

@@ -21,7 +21,7 @@ export const faq=[
  ['Can Swarmeling run multiple coding agents simultaneously?','Yes. The default limit is four concurrent assignments. You can set it from one to twelve, subject to dependencies, available workers and provider limits.'],
  ['Does Swarmeling require an API key?','The demo requires no credentials. Live sessions use the saved login of your local Codex CLI. Sign in with codex login outside Swarmeling.'],
  ['Which operating systems does Swarmeling support?','The first packaged preview targets macOS on Apple Silicon. Linux desktop smoke tests ran under Xvfb. Windows and Intel Mac installers are unavailable for this alpha.'],
- ['How do I install Swarmeling?','Download the ARM64 disk image on a compatible Mac and drag the app to Applications. The alpha is unsigned and macOS may block it. You can also build from source with Git and Node 26.'],
+ ['How do I install Swarmeling?','Download the ARM64 disk image on a compatible Mac and drag the app to Applications. The preview lacks Apple notarization and macOS may block it. You can also build from source with Git and Node 26.'],
  ['How does Swarmeling handle agent usage limits?','The scheduler pauses new assignments on reported exhaustion. Check Usage for available five-hour and weekly windows, refresh after reset and resume manually. Missing values remain unavailable.'],
  ['How does Swarmeling isolate agent workspaces?','Editing tasks use separate Git branches and worktrees. They share Git metadata and machine access, so use a trusted project.'],
  ['How is Swarmeling different from a standard Codex interface?','Swarmeling adds team scheduling, AI agent visualisation, attributed changes and a shared review checkpoint across multiple CLI sessions.'],
