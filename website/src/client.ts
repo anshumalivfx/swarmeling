@@ -7,7 +7,7 @@ const pref='swarmeling.analytics.v1'
 let accepted=false
 try{accepted=Number(localStorage.getItem(pref))>Date.now()}catch{}
 function choose(yes:boolean){
- try{localStorage.setItem(pref,String(yes?Date.now()+180*86400000:0));location.reload()}
+ try{localStorage.setItem(pref,String((yes?1:-1)*(Date.now()+180*86400000)));location.reload()}
  catch{$('status')!.textContent='Storage unavailable. Tracking defaults to off.'}
 }
 if($('status')){
@@ -88,3 +88,13 @@ document.querySelectorAll('.workflow details').forEach((d,index)=>d.addEventList
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll<HTMLElement>('.bots i').forEach((bot,i)=>bot.animate([{transform:'none'},{transform:'translate('+ (10+index*8)+'px,-15px) rotate(8deg)'},{transform:'none'}],{duration:650,delay:110*i}))
  }
 }))
+if(enabled&&!blocked&&!$('status')){
+ try{
+ const previous=localStorage.getItem(pref)
+ if(!previous||Math.abs(Number(previous))<Date.now()){
+ $('consent')!.hidden=false
+ $('yes')!.onclick=()=>choose(true)
+ $('no')!.onclick=()=>choose(false)
+ }
+ }catch{}
+}

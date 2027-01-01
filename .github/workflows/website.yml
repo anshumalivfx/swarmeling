@@ -57,3 +57,29 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: publish
+  check-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: |
+          npm ci --no-fund --no-audit
+          mkdir reports
+          base=https://anshumalivfx.github.io/swarmeling/
+          node smoke.mjs "$base"
+          ./node_modules/.bin/lighthouse "$base" --chrome-flags="--headless --no-sandbox" --output=json --output-path=reports/audit.json --quiet
+          node -e "const r=require('./reports/audit.json');for(const k in r.categories)console.log(k,r.categories[k].score); for(const k of ['largest-contentful-paint','cumulative-layout-shift','total-blocking-time']) console.log(k,r.audits[k].numericValue)"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: live-report
+          path: website/reports
