@@ -15,13 +15,26 @@ try {
     args: [
       ...(process.env.SWARMELING_TEST_APP ? [] : ["."]),
       "--user-data-dir=" + join(home, "profile"),
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
       "--use-angle=swiftshader",
       "--enable-unsafe-swiftshader",
     ],
     env: { ...process.env, SWARMELING_HOME: home },
   });
   const page = await app.firstWindow();
-  page.setDefaultTimeout(15000);
+  if (process.platform === "darwin") {
+    await app.evaluate(({ app, BrowserWindow }) => {
+      app.focus({ steal: true });
+      const win = BrowserWindow.getAllWindows()[0];
+      win.webContents.setBackgroundThrottling(false);
+      win.show();
+      win.focus();
+    });
+    await page.bringToFront();
+  }
+  page.setDefaultTimeout(30000);
   page.on("pageerror", (e) => errors.push(e.message));
   const button = (name) => page.getByRole("button", { name, exact: true });
   const nav = (name) =>
@@ -41,7 +54,9 @@ try {
     }),
     true,
   );
-  await button("Run demo").click();
+  await screenshot("startup");
+  console.log("Startup", await page.evaluate(() => document.visibilityState));
+  await button("Run demo").press("Enter");
   await page.getByText("Simulated demo", { exact: true }).waitFor();
   const scene = page.locator(".world canvas[data-fps]");
   await scene.waitFor({ timeout: 30000 });
