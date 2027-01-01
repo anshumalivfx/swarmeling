@@ -11,8 +11,9 @@ const errors = [];
 let app;
 try {
   app = await electron.launch({
+    executablePath: process.env.SWARMELING_TEST_APP,
     args: [
-      ".",
+      ...(process.env.SWARMELING_TEST_APP ? [] : ["."]),
       "--user-data-dir=" + join(home, "profile"),
       "--use-angle=swiftshader",
       "--enable-unsafe-swiftshader",
