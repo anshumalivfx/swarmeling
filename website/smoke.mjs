@@ -9,7 +9,7 @@ for(const width of [1440,390]){
  await p.goto(base);await p.evaluate(()=>document.fonts.ready)
  await p.screenshot({path:'reports/view'+width+'.png'})
  await p.click('#play',{timeout:4000});await p.waitForTimeout(650);console.log('demo time',await p.locator('video').evaluate(v=>v.currentTime));await p.keyboard.press('Escape')
- for(const path of ['','features/','download/','faq/','docs/','privacy/','changelog/']){
+ for(const path of ['','parallel-codex-agents/','features/','download/','faq/','docs/','privacy/','changelog/']){
  const r=await p.goto(base+path)
  if(!r.ok()||await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth||Array.from(document.images).some(i=>!i.naturalWidth)))throw Error(path);console.log(width,path,r.status(),await p.evaluate(()=>[document.documentElement.scrollWidth,...Array.from(document.images).map(i=>i.naturalWidth)]))
  }

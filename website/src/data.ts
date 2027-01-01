@@ -4,11 +4,12 @@ export const repo='https://github.com/anshumalivfx/swarmeling'
 export const coffee='https://buymeacoffee.com/anshumalikj'
 export const install='git clone '+repo+'.git\ncd swarmeling\nnpm ci\nnpm start'
 export const pages={
- home:['Open-Source AI Coding Agent Orchestration for Codex','Manage and visualise collaborative Codex coding agents with Swarmeling, an open-source multi-agent development workspace. Download and explore the project on GitHub.'],
- features:['Inside the workspace','See how independent Codex sessions share a task graph, work in Git worktrees and bring changes together for human review.'],
- download:['Download Swarmeling','Get the Apple Silicon macOS installer, check the release checksum or build Swarmeling from source with Node 26.'],
- docs:['Quickstart','Try the offline demo, configure a team, connect Codex and diagnose usage and workspace problems.'],
- faq:['Common questions','Answers about Codex authentication, parallel coding, supported platforms, cost, usage limits and contributing.'],
+ 'parallel-codex-agents':['How to run parallel Codex agents with Git worktrees','Try a two-worker CSV export example, inspect the task graph and review a combined Git diff before merging with Swarmeling.'],
+ home:['Parallel Codex Agents in a 3D Git Workspace','Run parallel Codex sessions in isolated Git worktrees with Swarmeling, an open-source desktop app and CLI. See the 3D demo or download the Apple Silicon preview.'],
+ features:['3D workspace and Codex agent controls','See how independent Codex sessions share a task graph, work in Git worktrees and bring changes together for human review.'],
+ download:['Download Swarmeling for macOS Apple Silicon','Get the Apple Silicon macOS installer, check the release checksum or build Swarmeling from source with Node 26.'],
+ docs:['Codex setup and quickstart','Try the offline demo, configure a team, connect Codex and diagnose usage and workspace problems.'],
+ faq:['Codex agent FAQ','Answers about Codex authentication, parallel coding, supported platforms, cost, usage limits and contributing.'],
  changelog:['Release notes','Explore the first Swarmeling desktop preview, its verification status and links to published GitHub builds.'],
  privacy:['Privacy and analytics','Control optional website measurement and learn what GitHub, Google and Microsoft may process.'],
  '404':['Page not found','This route does not exist. Return to Swarmeling headquarters.']

@@ -1,0 +1,39 @@
+---
+import {base,repo} from './data'
+---
+<article class="prose">
+<p>Swarmeling runs parallel Codex sessions by assigning independent tasks to separate Git worktrees. A local scheduler waits for dependencies before starting the next task. The final merge stays with you.</p>
+<h2>When does parallel coding help?</h2>
+<p>Consider an existing reports page that needs CSV export. Once the team agrees on the column names, one worker can write a serializer while another builds the download button against that interface. A test that clicks the button and reads the downloaded file needs both changes.</p>
+<figure class="plan">
+<figcaption>Example plan · illustrative assignments</figcaption>
+<ol>
+<li><strong>Agree on the contract.</strong> Export name and notes in that order. Preserve commas, quotes and line breaks.</li>
+<li><strong>Work in parallel.</strong> Assign the serializer and its unit tests to one session. Give the button and its loading state to a second session.</li>
+<li><strong>Check the combined result.</strong> Export a row containing <code>Delhi, India</code>. Read the result with a CSV parser and check that the value still occupies one field.</li>
+</ol>
+</figure>
+<p>If both tasks edit the same function, schedule them sequentially. Separate directories prevent workers from overwriting each other’s uncommitted files, but patches can still conflict during integration.</p>
+<h2>Try the demo without signing in</h2>
+<p>Follow the <a href={base+'download/'}>installation instructions</a>. Select <strong>Run demo</strong> and open Task Graph. In the simulated run, follow a ready task and compare its dependencies with a waiting one. Open Changes to see the example patch. For a headless rehearsal, run this from the Swarmeling source directory after installing dependencies with Node 26.</p>
+<pre>node apps/cli/index.ts demo</pre>
+<h2>Run two Codex workers from the CLI</h2>
+<p>Use a clean, trusted test repository with a commit and an existing reports page. Install the Codex CLI and sign in separately. Live work creates local commits and can consume paid allowance. Replace the two example paths below with your local directories.</p>
+<pre>{'SWARM=/absolute/path/to/swarmeling/apps/cli/index.ts\ncd /absolute/path/to/reports-project\ncodex login status\nnode "$SWARM" doctor'}</pre>
+<p>After the checks pass, give the planner a concrete outcome and verification step.</p>
+<pre>{'node "$SWARM" run --agents 2 "Add CSV export to the reports page. Split serializer and UI work where possible. Test a quoted field containing a comma."'} </pre>
+<p>The flag caps concurrent assignments at two. The planner may choose a different breakdown. Use <code>node "$SWARM" status</code> from the same project in another terminal to inspect progress.</p>
+<h2>Review before merging</h2>
+<p>Inspect the integration branch shown by the run. From the original checkout, substitute its actual name for the placeholder below.</p>
+<pre>{'git worktree list\ngit diff --stat HEAD...INTEGRATION_BRANCH\ngit diff HEAD...INTEGRATION_BRANCH'}</pre>
+<p>Check that the serializer and UI agree on the column order. Read the test output and inspect unrelated changes before approving. Acceptance records your decision without pushing or merging. Git worktrees share repository metadata and are not security sandboxes.</p>
+<h2>Check the implementation</h2>
+<p>Read the <a href={repo+'/blob/main/packages/runtime.ts'}>scheduler</a>, <a href={repo+'/blob/main/packages/worktrees.ts'}>Git worktree manager</a> and <a href={repo+'/blob/main/tests/runtime.test.ts'}>integration tests</a>. These tests exercise Git with simulated provider responses. The alpha’s authenticated provider behavior still needs real-world validation.</p>
+<p><a href={base+'docs/'}>Configure concurrency and usage limits →</a></p>
+</article>
+<style>
+.plan{width:100%;margin:28px 0;background:#171a1e;border-left:3px solid var(--warm);padding:22px}
+.plan figcaption{justify-content:start;color:var(--mint)}
+ol{padding-left:22px;line-height:1.7;color:#ccd1da;margin-bottom:0}
+li+li{margin-top:14px}
+</style>

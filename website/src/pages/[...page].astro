@@ -2,17 +2,20 @@
 import {base as b,origin,repo,coffee,install,pages,faq} from '../data'
 import release from '../release.json'
 import '../style.css'
+import Guide from '../Guide.astro'
 export function getStaticPaths(){return Object.keys(pages).map(key=>({params:{page:key==='home'?undefined:key}}))}
 const key=(Astro.params.page||'home') as keyof typeof pages
 const home=key==='home', [heading,description]=pages[key]
-const title=home?'Swarmeling — '+heading:heading+' · Swarmeling'
+const title=key==='download'?heading:home?'Swarmeling — '+heading:heading+' · Swarmeling'
 const url=origin+(home?'':key+'/')
 const notes=repo+'/releases/tag/'+release.version
 const manual=repo+'/blob/main/'
+const guide=key==='parallel-codex-agents'
+const appId=origin+'#app'
 const graph=[
- {'@type':'WebSite',name:'Swarmeling',url:origin},
- {'@type':'WebPage',url,name:title,description},
- ...(home||key==='download'?[{'@type':'SoftwareApplication',name:'Swarmeling',applicationCategory:'DeveloperApplication',operatingSystem:'macOS ARM64',softwareVersion:release.version,downloadUrl:release.url,url:origin,license:manual+'LICENSE',image:origin+'share.jpg'}]:[]),
+ {'@type':'WebSite','@id':origin+'#site',name:'Swarmeling',url:origin,sameAs:repo,inLanguage:'en'},
+ {'@type':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:'en',isPartOf:{'@id':origin+'#site'},about:{'@id':appId}},
+ ...(home||key==='download'?[{'@type':['SoftwareApplication','SoftwareSourceCode'],'@id':appId,name:'Swarmeling',description:pages.home[1],sameAs:repo,codeRepository:repo,programmingLanguage:'TypeScript',softwareHelp:origin+'docs/',screenshot:origin+'app.webp',applicationCategory:'DeveloperApplication',operatingSystem:'macOS ARM64',softwareVersion:release.version,downloadUrl:release.url,url:origin,license:manual+'LICENSE',image:origin+'share.jpg'}]:[]),
  ...(!home?[{'@type':'BreadcrumbList',itemListElement:['Swarmeling',heading].map((name,i)=>({'@type':'ListItem',position:i+1,name,item:i?url:origin}))}]:[]),
  ...(key==='faq'?[{'@type':'FAQPage',mainEntity:faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}]:[])
 ]
@@ -38,8 +41,10 @@ const ga=import.meta.env.PUBLIC_GA_ID||'', clarity=import.meta.env.PUBLIC_CLARIT
 <title>{title}</title><meta name="description" content={description}/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 {verification&&<meta name="google-site-verification" content={verification}/>}
-{key==='404'?<meta name="robots" content="noindex"/>:<link rel="canonical" href={url}/>}
+{key!=='404'&&<link rel="canonical" href={url}/>}
 <link rel="icon" href={b+'icon.svg'}/>
+<meta property="og:site_name" content="Swarmeling"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Swarmeling and its miniature robot engineering team"/>
+<meta name="robots" content={key==='404'?'noindex':'max-image-preview:large'}/>
 <meta property="og:title" content={title}/><meta property="og:description" content={description}/>
 <meta property="og:type" content="website"/><meta property="og:url" content={url}/><meta property="og:image" content={origin+'share.jpg'}/>
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content={origin+'share.jpg'}/>
@@ -57,7 +62,7 @@ const ga=import.meta.env.PUBLIC_GA_ID||'', clarity=import.meta.env.PUBLIC_CLARIT
 <div class="intro">
 <div class="label"><i></i> Open source · Developer preview</div>
 <h1>One prompt.<br/>An entire<br/><em>workforce.</em></h1>
-<p>Swarmeling is an open-source, animated multi-agent workspace that transforms Codex into a collaborative software engineering team.</p>
+<p>Swarmeling is an open-source desktop app and CLI for running parallel Codex agents. Watch them work in 3D, inspect each Git worktree and review the combined diff.</p>
 <div class="actions"><a class="button primary" href={b+'download/'}>Download Swarmeling <span>↓</span></a><a class="github" href={repo}>View on GitHub ↗</a></div>
 </div>
 <figure>
@@ -66,12 +71,13 @@ const ga=import.meta.env.PUBLIC_GA_ID||'', clarity=import.meta.env.PUBLIC_CLARIT
 </figure>
 <dialog aria-label="Simulated headquarters animation"><form method="dialog"><button>Close ×</button></form><video controls playsinline loop preload="none" data-src={b+'loop.mp4'} aria-label="Silent orbit around the simulated headquarters"></video></dialog>
 </section>
-<section class="split workflow" data-location="workflow"><div><div class="label">01 / Inside the swarm</div><h2>From a request<br/>to a reviewed diff.</h2><a href={b+'features/'}>Explore the workspace →</a>
+<section class="split workflow" data-location="workflow"><div><div class="label">01 / Inside the swarm</div><h2>From a request<br/>to a reviewed diff.</h2><a href={b+'features/'}>Explore the workspace →</a><p><a href={b+'parallel-codex-agents/'}>Run two Codex agents with Git worktrees →</a></p>
 <div class="bots" aria-hidden="true">{['#76e5fc','#ffc778','#b9a2ff'].map(c=><i style={'--eye:'+c}></i>)}</div></div>
 <div>{steps.map(([name,copy],i)=><details open={i===0} name="step"><summary><small>0{i+1}</small>{name}</summary><p>{copy}</p></details>)}<small>Illustrative workflow</small></div></section>
 <section class="split community" data-location="community"><div><div class="label">02 / Open source</div><h2>Built in public.</h2><p>Read the scheduler, try the offline demo or contribute your first patch. Swarmeling is independent and MIT licensed.</p>
 <a class="button" data-event="github_star_clicked" href={repo}>☆ Star on GitHub ↗</a></div>
 <div><div class="label">03 / Independent development</div><h2>Help the Swarm Grow.</h2><p>Support Anshumali Karna’s work on more platforms, new features and a better home for your coding agents.</p><a class="button primary" href={coffee} target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee ↗</a></div></section></>:<div class="inner"><div class="label">Swarmeling / {key}</div><h1>{heading}</h1><p>{description}</p></div>}
+{guide&&<Guide/>}
 {key==='features'&&<section class="split show"><a href={b+'app.webp'}><img src={b+'app.webp'} width="1280" height="913" alt="Electron desktop during a simulated session with the 3D AI agent dashboard and event stream"/></a><div>{features.map(([name,copy],i)=><article data-feature={i}><h2>{name}</h2><p>{copy}</p></article>)}<a href={b+'docs/'}>Try the demo →</a></div></section>}
 {key==='download'&&<section class="split" data-location="download_center"><div><div class="label">{release.version} · {release.date}</div><h2>macOS</h2><p>Apple Silicon · ARM64 · {(release.size/1048576).toFixed(1)} MiB</p>
 <p id="platform"></p><p class="warning">This preview is ad hoc signed, without Apple Developer ID or notarization. macOS may block first launch. Check the SHA-256 before opening.</p>
@@ -87,7 +93,7 @@ const ga=import.meta.env.PUBLIC_GA_ID||'', clarity=import.meta.env.PUBLIC_CLARIT
 <h2>01 · Run a rehearsal</h2><p><a href={b+'download/'}>Install the desktop app</a> and choose Run demo. Open Task Graph to follow parallel assignments. Use Changes to inspect a simulated diff. No account is needed. From a source checkout you can also run</p><pre>node apps/cli/index.ts demo</pre>
 <h2>02 · Connect Codex</h2><pre>{'codex --version\ncodex login status\nnode apps/cli/index.ts doctor'}</pre>
 <p>Run these checks from the source root. If necessary, use <code>codex login</code> separately. Restart from the same shell if the desktop cannot locate the CLI. Live runs can consume allowance and incur charges.</p>
-<h2>03 · Assign a small change</h2><p>Under Projects choose a clean, trusted Git root with a commit. Ask for one change such as “Add a test for empty CSV fields.” Inspect the plan, open the terminal for each assignment and review the combined diff before accepting. Worktrees share Git metadata and are not a sandbox.</p>
+<h2>03 · Assign a small change</h2><p><a href={b+'parallel-codex-agents/'}>Follow a two-worker CLI example with Git worktrees →</a></p><p>Under Projects choose a clean, trusted Git root with a commit. Ask for one change such as “Add a test for empty CSV fields.” Inspect the plan, open the terminal for each assignment and review the combined diff before accepting. Worktrees share Git metadata and are not a sandbox.</p>
 <h2>04 · Tune the scheduler</h2><p>In the target project run <code>node /absolute/path/to/swarmeling/apps/cli/index.ts init</code>. Review swarmeling.yaml before committing. Example settings</p><pre>{'config:\n  concurrency: 4\n  reasoning: medium\n  timeout: 900\n  thresholds: [25, 10, 5]'}</pre>
 <p>Timeout is seconds per attempt. Thresholds refer to remaining allowance. Reduce concurrency for smaller tasks. A token budget is soft because in-flight turns can finish after the threshold.</p>
 <h2>05 · Diagnose a pause</h2><p>Check Usage for stale data or a reported reset. Refresh after reset and resume manually. Missing windows can reflect CLI or account support. If the viewport is blank, switch to the 2D roster. For conflicts, inspect <code>git worktree list</code> and save outstanding changes before cleanup.</p>
