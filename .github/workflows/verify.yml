@@ -1,0 +1,61 @@
+name: Verify Swarmeling
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: npm ci --no-audit
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: xvfb-run -a npm run e2e
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: smoke
+          path: artifacts/
+      - run: npm audit --audit-level=high
+  package:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: npm ci --no-audit
+      - run: npm run package
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unsigned-${{ matrix.os }}
+          path: |
+            out/*.dmg
+            out/*.exe
+            out/*.AppImage
+            out/*.deb
+          if-no-files-found: error
