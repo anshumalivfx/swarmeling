@@ -30,6 +30,6 @@ trap 'hdiutil detach "$tmp/mount"' EXIT
 installed="$tmp/Swarmeling.app"
 ditto "$tmp/mount/Swarmeling.app" "$installed"
 codesign --verify --deep --strict --verbose=2 "$installed"
-lipo -verify_arch arm64 "$installed/Contents/MacOS/Swarmeling"
+lipo "$installed/Contents/MacOS/Swarmeling" -verify_arch arm64
 shasum -a 256 "$image"
 SWARMELING_TEST_APP="$installed/Contents/MacOS/Swarmeling" npm run e2e
