@@ -1,3 +1,5 @@
 .astro/
 src/release.json
 reports/
+
+public/demo/

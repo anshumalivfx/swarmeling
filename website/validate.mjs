@@ -35,6 +35,15 @@ for(const route of [...routes,'404/']){
  if(route==='download/')assert.equal($('[data-event="download_clicked"]').attr('href'),releases.url)
 }
 for(const route of routes)assert(linked.has(route),'Missing internal link to '+route)
+const demo=load(read('dist/demo/index.html'))
+assert(demo('title').text().includes('Simulated'))
+assert(demo('#browser-demo-notice').text().includes('No Codex calls'))
+assert(demo('meta[http-equiv=Content-Security-Policy]').attr('content').includes("connect-src 'none'"))
+for(const el of demo('script[src],link[href]')){
+ const val=el.attribs.src||el.attribs.href
+ assert(val.startsWith('./'),val)
+ assert(existsSync('dist/demo/'+val.slice(2)),val)
+}
 copyFileSync('dist/404/index.html','dist/404.html')
 write('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+routes.map(p=>'<url><loc>'+origin+p+'</loc></url>').join('')+'</urlset>')
 write('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'sitemap.xml\n')
@@ -43,7 +52,7 @@ write('dist/llms.txt',`# Swarmeling
 
 - [Source](${repo})
 - [Parallel Codex agents and Git worktrees](${origin}parallel-codex-agents/)
-- [Quickstart](${origin}docs/)
+- [Interactive simulated demo](${origin}demo/)\n- [Quickstart](${origin}docs/)
 - [Questions](${origin}faq/)
 - [Architecture](${repo}/blob/main/ARCHITECTURE.md)
 - [Configuration](${repo}/blob/main/docs/configuration.md)

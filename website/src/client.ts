@@ -60,7 +60,9 @@ document.addEventListener('click',e=>{
  const a=(e.target as Element).closest('a')
  if(!a)return
  const params={button_location:a.closest<HTMLElement>('[data-location]')?.dataset.location||'body'}
- if(a.dataset.event==='download_clicked'){
+ if(a.dataset.event==='browser_demo_clicked'){
+ track('browser_demo_clicked',params)
+ }else if(a.dataset.event==='download_clicked'){
  const target={...params,target_os:'macOS',target_arch:'arm64'}
  track('platform_selected',target);track('download_clicked',target)
  }else if(a.hostname==='buymeacoffee.com')track('donation_clicked',params)
